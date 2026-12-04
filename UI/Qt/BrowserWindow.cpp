@@ -31,6 +31,7 @@
 #include <UI/Qt/Popover.h>
 #include <UI/Qt/RemoteDownloads.h>
 #include <UI/Qt/SessionStore.h>
+#include <UI/Qt/Shortcuts.h>
 #include <UI/Qt/StringUtils.h>
 #include <UI/Qt/SystemAppearance.h>
 #if defined(AK_OS_MACOS)
@@ -597,11 +598,7 @@ void BrowserWindow::initialize_ladybird_menu()
     auto* downloads_action = m_ladybird_menu->addAction("Downloads");
     downloads_action->setShortcutVisibleInContextMenu(true);
     // NB: The application's own downloads action owns the shortcut. This item only shows it.
-#if defined(AK_OS_MACOS)
-    downloads_action->setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_L));
-#else
-    downloads_action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_J));
-#endif
+    set_command_shortcuts(*downloads_action, ShortcutCommand::ViewDownloads);
     downloads_action->setShortcutContext(Qt::WidgetShortcut);
     QObject::connect(downloads_action, &QAction::triggered, this, [this] {
         toolbar().show_downloads_popover();

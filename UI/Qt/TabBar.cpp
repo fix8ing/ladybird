@@ -3232,7 +3232,13 @@ TabWidget::TabWidget(WebView::IsPrivate is_private, QWidget* parent)
     m_all_tabs_button->setAutoRaise(true);
     m_all_tabs_button->setIconSize(QSize(16, 16));
     m_all_tabs_button->setFocusPolicy(Qt::NoFocus);
-    m_all_tabs_button->setToolTip(qformatted("All Tabs  {}", Application::the().search_tabs_action()->shortcut().toString(QKeySequence::NativeText)));
+    // The tooltip names the shortcut, which the user can change in Settings.
+    auto* search_tabs_action = Application::the().search_tabs_action();
+    auto update_all_tabs_tooltip = [this, search_tabs_action] {
+        m_all_tabs_button->setToolTip(qformatted("All Tabs  {}", search_tabs_action->shortcut().toString(QKeySequence::NativeText)));
+    };
+    update_all_tabs_tooltip();
+    QObject::connect(search_tabs_action, &QAction::changed, m_all_tabs_button, update_all_tabs_tooltip);
     // The button stays pressed while the list is open.
     m_all_tabs_button->setCheckable(true);
     QObject::connect(m_all_tabs_button, &QToolButton::clicked, this, [this] {

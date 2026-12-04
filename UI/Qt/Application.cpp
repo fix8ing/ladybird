@@ -72,6 +72,7 @@
 #include <UI/Qt/ProcessManagerWindow.h>
 #include <UI/Qt/RemoteDownloads.h>
 #include <UI/Qt/SessionStore.h>
+#include <UI/Qt/Shortcuts.h>
 #include <UI/Qt/StringUtils.h>
 #include <UI/Qt/Tab.h>
 #include <UI/Qt/Theme.h>
@@ -428,30 +429,24 @@ public:
         };
 
         m_new_tab_action = make_action("New &Tab");
-        m_new_tab_action->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_T));
+        set_command_shortcuts(*m_new_tab_action, ShortcutCommand::NewTab);
         QObject::connect(m_new_tab_action, &QAction::triggered, this, []() { Application::the().open_new_tab(); });
 
         m_new_window_action = make_action("New &Window");
-        m_new_window_action->setShortcuts(QKeySequence::keyBindings(QKeySequence::StandardKey::New));
+        set_command_shortcuts(*m_new_window_action, ShortcutCommand::NewWindow);
         QObject::connect(m_new_window_action, &QAction::triggered, this, []() { Application::the().open_new_window(WebView::IsPrivate::No); });
 
         m_new_private_window_action = make_action("New Pri&vate Window");
-        m_new_private_window_action->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_N));
+        set_command_shortcuts(*m_new_private_window_action, ShortcutCommand::NewPrivateWindow);
         QObject::connect(m_new_private_window_action, &QAction::triggered, this, []() { Application::the().open_new_window(WebView::IsPrivate::Yes); });
 
         m_reopen_recently_closed_tab_action = make_action("&Reopen Closed Tab");
-        m_reopen_recently_closed_tab_action->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_T));
+        set_command_shortcuts(*m_reopen_recently_closed_tab_action, ShortcutCommand::ReopenClosedTab);
         QObject::connect(m_reopen_recently_closed_tab_action, &QAction::triggered, this, []() { Application::the().reopen_recently_closed_tab(Application::the().active_window_if_any()); });
         update_reopen_recently_closed_action();
 
         m_close_current_tab_action = make_action("&Close Current Tab");
-        auto close_tab_shortcuts = QKeySequence::keyBindings(QKeySequence::StandardKey::Close);
-#if !defined(AK_OS_MACOS)
-        QKeySequence control_f4(Qt::CTRL | Qt::Key_F4);
-        if (!close_tab_shortcuts.contains(control_f4))
-            close_tab_shortcuts.append(control_f4);
-#endif
-        m_close_current_tab_action->setShortcuts(close_tab_shortcuts);
+        set_command_shortcuts(*m_close_current_tab_action, ShortcutCommand::CloseTab);
         QObject::connect(m_close_current_tab_action, &QAction::triggered, this, []() {
             auto* tab = Application::the().active_tab();
             if (!tab)
@@ -468,55 +463,39 @@ public:
         });
 
         m_open_next_tab_action = make_action("Open &Next Tab");
-        m_open_next_tab_action->setShortcuts({
-            QKeySequence(Qt::CTRL | Qt::Key_PageDown),
-            QKeySequence(Qt::CTRL | Qt::Key_Tab),
-#if defined(AK_OS_MACOS)
-            QKeySequence(Qt::META | Qt::Key_Tab),
-            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_BracketRight),
-            QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Right),
-#endif
-        });
+        set_command_shortcuts(*m_open_next_tab_action, ShortcutCommand::NextTab);
         QObject::connect(m_open_next_tab_action, &QAction::triggered, this, []() {
             if (auto* window = Application::the().active_window_if_any())
                 window->open_next_tab();
         });
 
         m_open_previous_tab_action = make_action("Open &Previous Tab");
-        m_open_previous_tab_action->setShortcuts({
-            QKeySequence(Qt::CTRL | Qt::Key_PageUp),
-            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Tab),
-#if defined(AK_OS_MACOS)
-            QKeySequence(Qt::META | Qt::SHIFT | Qt::Key_Tab),
-            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_BracketLeft),
-            QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_Left),
-#endif
-        });
+        set_command_shortcuts(*m_open_previous_tab_action, ShortcutCommand::PreviousTab);
         QObject::connect(m_open_previous_tab_action, &QAction::triggered, this, []() {
             if (auto* window = Application::the().active_window_if_any())
                 window->open_previous_tab();
         });
 
         m_search_tabs_action = make_action("&Search Tabs…");
-        m_search_tabs_action->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_A));
+        set_command_shortcuts(*m_search_tabs_action, ShortcutCommand::SearchTabs);
         QObject::connect(m_search_tabs_action, &QAction::triggered, this, []() {
             if (auto* window = Application::the().active_window_if_any())
                 window->show_all_tabs();
         });
 
         m_move_focus_action = make_action("Move &Focus Between Toolbar and Page");
-        m_move_focus_action->setShortcut(QKeySequence(Qt::Key_F6));
+        set_command_shortcuts(*m_move_focus_action, ShortcutCommand::MoveFocus);
         QObject::connect(m_move_focus_action, &QAction::triggered, this, []() {
             if (auto* window = Application::the().active_window_if_any())
                 window->move_focus_between_chrome_and_page();
         });
 
         m_open_file_action = make_action("&Open File…");
-        m_open_file_action->setShortcut(QKeySequence(QKeySequence::StandardKey::Open));
+        set_command_shortcuts(*m_open_file_action, ShortcutCommand::OpenFile);
         QObject::connect(m_open_file_action, &QAction::triggered, this, []() { Application::the().open_file(); });
 
         m_open_location_action = make_action("Open &Location…");
-        m_open_location_action->setShortcuts({ QKeySequence(Qt::CTRL | Qt::Key_L), QKeySequence(Qt::ALT | Qt::Key_D) });
+        set_command_shortcuts(*m_open_location_action, ShortcutCommand::FocusAddressBar);
         QObject::connect(m_open_location_action, &QAction::triggered, this, []() {
             if (auto* tab = Application::the().active_tab())
                 tab->focus_location_editor();
@@ -544,21 +523,21 @@ public:
         });
 
         m_find_in_page_action = make_action("&Find in Page…");
-        m_find_in_page_action->setShortcuts(QKeySequence::keyBindings(QKeySequence::StandardKey::Find));
+        set_command_shortcuts(*m_find_in_page_action, ShortcutCommand::FindInPage);
         QObject::connect(m_find_in_page_action, &QAction::triggered, this, []() {
             if (auto* window = Application::the().active_window_if_any())
                 window->show_find_in_page();
         });
 
         m_find_next_action = make_action("Find &Next");
-        m_find_next_action->setShortcuts(QKeySequence::keyBindings(QKeySequence::StandardKey::FindNext));
+        set_command_shortcuts(*m_find_next_action, ShortcutCommand::FindNext);
         QObject::connect(m_find_next_action, &QAction::triggered, this, []() {
             if (auto* tab = Application::the().active_tab())
                 tab->find_next();
         });
 
         m_find_previous_action = make_action("Find Pre&vious");
-        m_find_previous_action->setShortcuts(QKeySequence::keyBindings(QKeySequence::StandardKey::FindPrevious));
+        set_command_shortcuts(*m_find_previous_action, ShortcutCommand::FindPrevious);
         QObject::connect(m_find_previous_action, &QAction::triggered, this, []() {
             if (auto* tab = Application::the().active_tab())
                 tab->find_previous();
@@ -569,7 +548,7 @@ public:
         m_reset_zoom_action = create_application_action(*m_application_widget, application.reset_zoom_action(), IncludeActionIcon::No);
 
         m_quit_action = make_action("&Quit");
-        m_quit_action->setShortcuts(QKeySequence::keyBindings(QKeySequence::StandardKey::Quit));
+        set_command_shortcuts(*m_quit_action, ShortcutCommand::Quit);
         QObject::connect(m_quit_action, &QAction::triggered, this, []() { Application::the().quit(); });
 
         m_bookmarks_menu = create_application_menu(*m_application_widget, Application::bookmarks().menu());

@@ -52,6 +52,7 @@
 #include <UI/Qt/PlainText.h>
 #include <UI/Qt/PlatformColors.h>
 #include <UI/Qt/SelectDropdown.h>
+#include <UI/Qt/Shortcuts.h>
 #include <UI/Qt/StringUtils.h>
 #include <UI/Qt/SystemAppearance.h>
 #include <UI/Qt/Theme.h>
@@ -803,61 +804,13 @@ static bool is_menu_bar_mnemonic(QKeyEvent const& event, QWidget const& window)
 
 static bool is_browser_reserved_shortcut(QKeyEvent const& event, QWidget const& window)
 {
-    // Browser chrome shortcuts that manage tabs, windows, focus, or chrome visibility should not wait for
-    // WebContent to decide whether the page wants to suppress them.
-    if (event.matches(QKeySequence::StandardKey::Close)
-        || event.matches(QKeySequence::StandardKey::New)
-        || event.matches(QKeySequence::StandardKey::Quit)
-        || is_menu_bar_mnemonic(event, window)) {
+    if (is_reserved_shortcut(event) || is_menu_bar_mnemonic(event, window))
         return true;
-    }
 
+#if defined(AK_OS_MACOS)
+    // Command-H hides the application.
     auto const modifiers = event.modifiers() & (Qt::ControlModifier | Qt::ShiftModifier | Qt::AltModifier | Qt::MetaModifier);
-    auto const key = event.key();
-
-    if (modifiers == Qt::ControlModifier && key == Qt::Key_T)
-        return true;
-    if (modifiers == (Qt::ControlModifier | Qt::ShiftModifier) && key == Qt::Key_T)
-        return true;
-    if (modifiers == (Qt::ControlModifier | Qt::ShiftModifier) && key == Qt::Key_N)
-        return true;
-    if (modifiers == (Qt::ControlModifier | Qt::ShiftModifier) && key == Qt::Key_B)
-        return true;
-
-    if (modifiers == Qt::ControlModifier && (key == Qt::Key_L || key == Qt::Key_Tab || key == Qt::Key_PageDown))
-        return true;
-
-    if (modifiers == (Qt::ControlModifier | Qt::ShiftModifier) && (key == Qt::Key_Tab || key == Qt::Key_Backtab))
-        return true;
-
-#if defined(AK_OS_MACOS)
-    if (modifiers == Qt::ControlModifier && key == Qt::Key_H)
-        return true;
-
-    if (modifiers == Qt::MetaModifier && key == Qt::Key_Tab)
-        return true;
-
-    if (modifiers == (Qt::MetaModifier | Qt::ShiftModifier) && (key == Qt::Key_Tab || key == Qt::Key_Backtab))
-        return true;
-
-    if (modifiers == (Qt::ControlModifier | Qt::ShiftModifier) && (key == Qt::Key_BracketLeft || key == Qt::Key_BracketRight))
-        return true;
-#else
-    if (modifiers == Qt::ControlModifier && key == Qt::Key_F4)
-        return true;
-#endif
-
-    if (modifiers == Qt::ControlModifier && key == Qt::Key_PageUp)
-        return true;
-
-    // F6 moves focus between the chrome and the page, and the sidebar shows or hides with its own shortcut.
-    if (modifiers == Qt::NoModifier && key == Qt::Key_F6)
-        return true;
-#if defined(AK_OS_MACOS)
-    if (modifiers == (Qt::ControlModifier | Qt::AltModifier) && key == Qt::Key_S)
-        return true;
-#else
-    if (modifiers == (Qt::ControlModifier | Qt::ShiftModifier) && key == Qt::Key_S)
+    if (modifiers == Qt::ControlModifier && event.key() == Qt::Key_H)
         return true;
 #endif
 
