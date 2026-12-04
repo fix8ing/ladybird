@@ -577,6 +577,15 @@ bool Application::supports_vertical_tabs() const
     return WebView::Application::supports_vertical_tabs();
 }
 
+Vector<WebView::KeybindingCommand> Application::keybinding_commands() const
+{
+    if (m_host)
+        return m_host->keybinding_commands();
+    if (auto const* info = ui_info())
+        return info->keybinding_commands;
+    return WebView::Application::keybinding_commands();
+}
+
 bool Application::supports_private_browsing_windows() const
 {
     if (m_host)

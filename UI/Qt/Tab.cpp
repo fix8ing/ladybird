@@ -36,6 +36,7 @@
 #include <UI/Qt/PasskeyPopover.h>
 #include <UI/Qt/PermissionPromptPopover.h>
 #include <UI/Qt/Popover.h>
+#include <UI/Qt/Shortcuts.h>
 #include <UI/Qt/SiteSettingsPopover.h>
 #include <UI/Qt/StringUtils.h>
 #include <UI/Qt/SuggestionProvider.h>
@@ -954,7 +955,7 @@ void Tab::create_tab_context_menu()
 {
     // The application's reload action reloads the current tab, so this one is the tab's own, showing the same shortcuts.
     auto* reload_tab_action = new QAction("Reload", this);
-    reload_tab_action->setShortcuts(Application::the().reload_action()->shortcuts());
+    set_command_shortcuts(*reload_tab_action, ShortcutCommand::Reload);
     reload_tab_action->setShortcutContext(Qt::WidgetShortcut);
     reload_tab_action->setShortcutVisibleInContextMenu(true);
     QObject::connect(reload_tab_action, &QAction::triggered, this, [this]() {
@@ -1003,7 +1004,7 @@ void Tab::create_tab_context_menu()
 
     auto* close_tab_action = new QAction("&Close Tab", this);
     // NB: The shortcuts belong to the application's actions. The menu only shows them.
-    close_tab_action->setShortcut(QKeySequence(QKeySequence::Close));
+    set_command_shortcuts(*close_tab_action, ShortcutCommand::CloseTab);
     close_tab_action->setShortcutContext(Qt::WidgetShortcut);
     close_tab_action->setShortcutVisibleInContextMenu(true);
     QObject::connect(close_tab_action, &QAction::triggered, this, [this]() {

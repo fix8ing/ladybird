@@ -77,6 +77,7 @@ private:
     virtual void appearance_changed() override;
     virtual void content_settings_changed() override;
     virtual void tab_settings_changed() override;
+    virtual void keybindings_changed() override;
     virtual void config_variable_changed(WebView::ConfigVariableID) override;
 
     void create_debug_menu(PageOptions const&);

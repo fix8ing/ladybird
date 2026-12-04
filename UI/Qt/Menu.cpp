@@ -11,6 +11,7 @@
 #include <UI/Qt/ChromeStyle.h>
 #include <UI/Qt/Icon.h>
 #include <UI/Qt/Menu.h>
+#include <UI/Qt/Shortcuts.h>
 #include <UI/Qt/StringUtils.h>
 #include <UI/Qt/Tab.h>
 #include <UI/Qt/Theme.h>
@@ -204,143 +205,76 @@ static void add_properties(QObject& object, T& menu_or_action)
         object.setProperty(key.to_byte_string().characters(), qstring_from_ak_string(value));
 }
 
-static void set_action_shortcuts(QAction& qaction, ActionID id)
+static Optional<ShortcutCommand> shortcut_command(ActionID id)
 {
-    qaction.setShortcuts({});
-
     switch (id) {
     case ActionID::NavigateBack:
-        qaction.setShortcuts(QKeySequence::keyBindings(QKeySequence::StandardKey::Back));
-        break;
+        return ShortcutCommand::NavigateBack;
     case ActionID::NavigateForward:
-        qaction.setShortcuts(QKeySequence::keyBindings(QKeySequence::StandardKey::Forward));
-        break;
+        return ShortcutCommand::NavigateForward;
     case ActionID::Reload:
-        qaction.setShortcuts({ QKeySequence(Qt::CTRL | Qt::Key_R), QKeySequence(Qt::Key_F5) });
-        break;
+        return ShortcutCommand::Reload;
     case ActionID::ReloadBypassingCache:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcuts({ QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_R), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R) });
-#else
-        qaction.setShortcuts({ QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_R), QKeySequence(Qt::CTRL | Qt::Key_F5) });
-#endif
-        break;
+        return ShortcutCommand::ReloadBypassingCache;
     case ActionID::ViewDownloads:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_L));
-#else
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::Key_J));
-#endif
-        break;
+        return ShortcutCommand::ViewDownloads;
 
     case ActionID::Undo:
-        qaction.setShortcut(QKeySequence::StandardKey::Undo);
-        break;
+        return ShortcutCommand::Undo;
     case ActionID::Redo:
-        qaction.setShortcuts(QKeySequence::keyBindings(QKeySequence::StandardKey::Redo));
-        break;
+        return ShortcutCommand::Redo;
     case ActionID::CopySelection:
-        qaction.setShortcut(QKeySequence::StandardKey::Copy);
-        break;
+        return ShortcutCommand::Copy;
     case ActionID::CutSelection:
-        qaction.setShortcut(QKeySequence::StandardKey::Cut);
-        break;
+        return ShortcutCommand::Cut;
     case ActionID::Paste:
-        qaction.setShortcut(QKeySequence::StandardKey::Paste);
-        break;
+        return ShortcutCommand::Paste;
     case ActionID::PasteAndMatchStyle:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcuts({ QKeySequence(Qt::CTRL | Qt::ALT | Qt::SHIFT | Qt::Key_V), QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V) });
-#else
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_V));
-#endif
-        break;
+        return ShortcutCommand::PasteAndMatchStyle;
     case ActionID::SelectAll:
-        qaction.setShortcut(QKeySequence::StandardKey::SelectAll);
-        break;
+        return ShortcutCommand::SelectAll;
 
     case ActionID::ToggleBookmark:
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
-        break;
+        return ShortcutCommand::ToggleBookmark;
     case ActionID::ToggleBookmarksBar:
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_B));
-        break;
+        return ShortcutCommand::ToggleBookmarksBar;
     case ActionID::ToggleVerticalTabsExpanded:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_S));
-#else
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_S));
-#endif
-        break;
+        return ShortcutCommand::ToggleSidebar;
     case ActionID::AddBookmarkAllTabs:
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_D));
-        break;
+        return ShortcutCommand::BookmarkAllTabs;
     case ActionID::ViewHistory:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Y));
-#else
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::Key_H));
-#endif
-        break;
+        return ShortcutCommand::ViewHistory;
     case ActionID::ManageBookmarks:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_B));
-#else
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_O));
-#endif
-        break;
+        return ShortcutCommand::ManageBookmarks;
     case ActionID::ClearBrowsingData:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Backspace));
-#else
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Delete));
-#endif
-        break;
+        return ShortcutCommand::ClearBrowsingData;
     case ActionID::OpenTaskManager:
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_M));
-        break;
+        return ShortcutCommand::OpenTaskManager;
     case ActionID::OpenSettingsPage:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcut(QKeySequence::StandardKey::Preferences);
-#else
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Comma));
-#endif
-        break;
+        return ShortcutCommand::OpenSettings;
     case ActionID::ToggleDevTools:
-        qaction.setShortcuts({
-            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_I),
-            QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C),
-            QKeySequence(Qt::Key_F12),
-        });
-        break;
+        return ShortcutCommand::ToggleDevTools;
     case ActionID::ViewSource:
-#if defined(AK_OS_MACOS)
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_U));
-#else
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::Key_U));
-#endif
-        break;
+        return ShortcutCommand::ViewSource;
 
-    case ActionID::ZoomIn: {
-        auto zoom_in_shortcuts = QKeySequence::keyBindings(QKeySequence::StandardKey::ZoomIn);
-        auto secondary_zoom_in_shortcut = QKeySequence(Qt::CTRL | Qt::Key_Equal);
-
-        if (!zoom_in_shortcuts.contains(secondary_zoom_in_shortcut))
-            zoom_in_shortcuts.append(move(secondary_zoom_in_shortcut));
-
-        qaction.setShortcuts(zoom_in_shortcuts);
-        break;
-    }
+    case ActionID::ZoomIn:
+        return ShortcutCommand::ZoomIn;
     case ActionID::ZoomOut:
-        qaction.setShortcut(QKeySequence::StandardKey::ZoomOut);
-        break;
+        return ShortcutCommand::ZoomOut;
     case ActionID::ResetZoom:
-        qaction.setShortcut(QKeySequence(Qt::CTRL | Qt::Key_0));
-        break;
+        return ShortcutCommand::ResetZoom;
 
     default:
-        break;
+        return {};
     }
+}
+
+static void set_action_shortcuts(QAction& qaction, ActionID id)
+{
+    if (auto command = shortcut_command(id); command.has_value())
+        set_command_shortcuts(qaction, *command);
+    else
+        clear_command_shortcuts(qaction);
 }
 
 static Action::Observer& initialize_native_control(Action& action, QAction& qaction, QPalette const& palette, IncludeActionIcon include_action_icon)

@@ -898,6 +898,23 @@
                 margin-top: 40px;
             }
 
+            .tab-panel > .keybindings-intro + .card-title {
+                margin-top: 24px;
+            }
+
+            .keybinding-controls {
+                display: flex;
+                gap: 8px;
+            }
+
+            .keybinding-shortcut {
+                min-width: 120px;
+            }
+
+            .keybinding-shortcut[aria-pressed="true"] {
+                outline: 2px solid var(--accent);
+            }
+
             .card,
             .card.card-body {
                 background: none;
@@ -982,6 +999,9 @@
                     Content blocking
                 </button>
                 <button id="tab-button-feedback" class="tab-button" data-tab="feedback" role="tab">Feedback</button>
+                <button id="tab-button-shortcuts" class="tab-button" data-tab="shortcuts" role="tab" hidden>
+                    Keyboard shortcuts
+                </button>
                 <button id="tab-button-advanced" class="tab-button" data-tab="advanced" role="tab">Advanced</button>
             </div>
         </nav>
@@ -1591,6 +1611,14 @@
                 </div>
             </div>
 
+            <div class="tab-panel" id="tab-shortcuts" data-title="Keyboard shortcuts">
+                <p class="description keybindings-intro">
+                    Click a shortcut, then press the keys you want to use. Websites can’t take the shortcuts for tabs,
+                    windows, the address bar, or the sidebar, so those shortcuts can’t be recorded here until you give
+                    their command another one.
+                </p>
+            </div>
+
             <div class="tab-panel" id="tab-advanced" data-title="Advanced">
                 <h3 class="card-title">DNS</h3>
                 <div class="card">
@@ -1843,6 +1871,7 @@
         <script src="resource://ladybird/about-pages/settings/browsing-behavior.js" type="module"></script>
         <script src="resource://ladybird/about-pages/settings/content.js" type="module"></script>
         <script src="resource://ladybird/about-pages/settings/feedback.js" type="module"></script>
+        <script src="resource://ladybird/about-pages/settings/keybindings.js" type="module"></script>
         <script src="resource://ladybird/about-pages/settings/languages.js" type="module"></script>
         <script src="resource://ladybird/about-pages/settings/network.js" type="module"></script>
         <script src="resource://ladybird/about-pages/settings/permissions.js" type="module"></script>

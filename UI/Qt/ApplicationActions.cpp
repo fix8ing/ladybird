@@ -13,6 +13,7 @@
 #include <UI/Qt/Application.h>
 #include <UI/Qt/ApplicationActions.h>
 #include <UI/Qt/HubConnection.h>
+#include <UI/Qt/Shortcuts.h>
 #include <UI/Qt/Tab.h>
 
 #include <QApplication>
@@ -426,6 +427,11 @@ void ApplicationActions::content_settings_changed()
 void ApplicationActions::tab_settings_changed()
 {
     update_vertical_tabs_action();
+}
+
+void ApplicationActions::keybindings_changed()
+{
+    update_command_shortcuts();
 }
 
 void ApplicationActions::config_variable_changed(WebView::ConfigVariableID variable)
