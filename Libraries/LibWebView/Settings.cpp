@@ -67,6 +67,8 @@ static constexpr auto EVERYTHING_IN_SIDEBAR_KEY = "everythingInSidebar"sv;
 static constexpr auto DISCARD_HIDDEN_TABS_AFTER_MINUTES_KEY = "discardHiddenTabsAfterMinutes"sv;
 static constexpr auto TAB_PROCESSES_KEY = "tabProcesses"sv;
 
+static constexpr auto KEYBINDINGS_KEY = "keybindings"sv;
+
 static constexpr auto BROWSING_BEHAVIOR_KEY = "browsingBehavior"sv;
 static constexpr auto ENABLE_AUTOSCROLL_KEY = "enableAutoscroll"sv;
 static constexpr auto ENABLE_PRIMARY_PASTE_KEY = "enablePrimaryPaste"sv;
@@ -492,6 +494,9 @@ void Settings::load_from_json(JsonValue const& json_value)
     if (auto tab_settings = json.get(TAB_SETTINGS_KEY); tab_settings.has_value())
         m_tab_settings = parse_tab_settings(*tab_settings);
 
+    if (auto keybindings = json.get(KEYBINDINGS_KEY); keybindings.has_value())
+        m_keybindings = parse_keybindings(*keybindings);
+
     if (auto browsing_behavior = json.get(BROWSING_BEHAVIOR_KEY); browsing_behavior.has_value())
         m_browsing_behavior = parse_browsing_behavior(*browsing_behavior);
 
@@ -664,6 +669,7 @@ void Settings::replace_with_json(JsonValue const& json, PersistChange persist_ch
     auto appearance_changed = changed(APPEARANCE_KEY);
     auto content_settings_changed = changed(CONTENT_SETTINGS_KEY);
     auto tab_settings_changed = changed(TAB_SETTINGS_KEY);
+    auto keybindings_changed = changed(KEYBINDINGS_KEY);
     auto browsing_behavior_changed = changed(BROWSING_BEHAVIOR_KEY);
     auto search_engine_settings_changed = changed(SEARCH_ENGINE_KEY);
     auto autoplay_settings_changed = changed(AUTOPLAY_KEY);
@@ -692,6 +698,8 @@ void Settings::replace_with_json(JsonValue const& json, PersistChange persist_ch
             observer.content_settings_changed();
         if (tab_settings_changed)
             observer.tab_settings_changed();
+        if (keybindings_changed)
+            observer.keybindings_changed();
         if (browsing_behavior_changed)
             observer.browsing_behavior_changed();
         if (search_engine_settings_changed)
@@ -906,6 +914,11 @@ JsonValue Settings::serialize_json() const
     tab_settings.set(DISCARD_HIDDEN_TABS_AFTER_MINUTES_KEY, m_tab_settings.discard_hidden_tabs_after_minutes);
     tab_settings.set(TAB_PROCESSES_KEY, tab_processes_to_string(m_tab_settings.tab_processes));
     settings.set(TAB_SETTINGS_KEY, move(tab_settings));
+
+    JsonObject keybindings;
+    for (auto const& [command, shortcut] : m_keybindings)
+        keybindings.set(command, shortcut);
+    settings.set(KEYBINDINGS_KEY, move(keybindings));
 
     JsonObject browsing_behavior;
     browsing_behavior.set(ENABLE_AUTOSCROLL_KEY, m_browsing_behavior.enable_autoscroll);
@@ -1360,6 +1373,38 @@ void Settings::set_tab_settings(TabSettings tab_settings)
 
     for (auto& observer : m_observers)
         observer.tab_settings_changed();
+}
+
+HashMap<String, String> Settings::parse_keybindings(JsonValue const& settings)
+{
+    HashMap<String, String> keybindings;
+    if (!settings.is_object())
+        return keybindings;
+
+    settings.as_object().for_each_member([&](auto const& command, JsonValue const& shortcut) {
+        if (!command.is_empty() && shortcut.is_string())
+            keybindings.set(command, shortcut.as_string());
+    });
+    return keybindings;
+}
+
+void Settings::set_keybinding(String const& command, Optional<String> shortcut)
+{
+    if (command.is_empty())
+        return;
+
+    auto current = m_keybindings.get(command);
+    if (current == shortcut)
+        return;
+
+    if (shortcut.has_value())
+        m_keybindings.set(command, shortcut.release_value());
+    else
+        m_keybindings.remove(command);
+    persist_settings();
+
+    for (auto& observer : m_observers)
+        observer.keybindings_changed();
 }
 
 BrowsingBehavior Settings::parse_browsing_behavior(JsonValue const& settings)

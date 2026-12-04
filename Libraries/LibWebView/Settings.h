@@ -212,6 +212,7 @@ public:
     virtual void appearance_changed() { }
     virtual void content_settings_changed() { }
     virtual void tab_settings_changed() { }
+    virtual void keybindings_changed() { }
     virtual void browsing_behavior_changed() { }
     virtual void search_engine_settings_changed() { }
     virtual void autoplay_settings_changed() { }
@@ -242,6 +243,9 @@ struct WEBVIEW_API SettingsData {
     Appearance m_appearance;
     ContentSettings m_content_settings;
     TabSettings m_tab_settings;
+    // The shortcut the user chose for a command in place of its defaults, by the command's name. An empty shortcut
+    // leaves the command without one.
+    HashMap<String, String> m_keybindings;
     BrowsingBehavior m_browsing_behavior;
 
     SearchEngineSettings m_search_engine_settings;
@@ -339,6 +343,11 @@ public:
     static TabSettings parse_tab_settings(JsonValue const&);
     TabSettings const& tab_settings() const { return m_tab_settings; }
     void set_tab_settings(TabSettings);
+
+    static HashMap<String, String> parse_keybindings(JsonValue const&);
+    HashMap<String, String> const& keybindings() const { return m_keybindings; }
+    // Without a shortcut, the command has its default shortcuts again.
+    void set_keybinding(String const& command, Optional<String> shortcut);
 
     static BrowsingBehavior parse_browsing_behavior(JsonValue const&);
     BrowsingBehavior browsing_behavior() const;
