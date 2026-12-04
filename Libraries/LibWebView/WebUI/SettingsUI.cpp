@@ -99,6 +99,12 @@ void SettingsUI::register_interfaces()
     register_interface("setTabSettings"sv, [this](auto const& data) {
         set_tab_settings(data);
     });
+    register_interface("loadKeybindingCommands"sv, [this](auto const&) {
+        load_keybinding_commands();
+    });
+    register_interface("setKeybinding"sv, [this](auto const& data) {
+        set_keybinding(data);
+    });
     register_interface("setSearchEngineSettings"sv, [this](auto const& data) {
         set_search_engine_settings(data);
     });
@@ -471,6 +477,46 @@ void SettingsUI::reset_host_setting(JsonValue const& data)
         Application::settings().reset_host_setting(HostSetting::Zoom, host_view);
     else if (setting == "force-dark"sv)
         Application::settings().reset_host_setting(HostSetting::ForceDark, host_view);
+}
+
+void SettingsUI::load_keybinding_commands()
+{
+    JsonArray commands;
+    for (auto const& command : Application::the().keybinding_commands()) {
+        JsonArray default_shortcuts;
+        for (auto const& shortcut : command.default_shortcuts)
+            default_shortcuts.must_append(shortcut);
+
+        JsonObject object;
+        object.set("id"sv, command.id);
+        object.set("name"sv, command.name);
+        object.set("category"sv, command.category);
+        object.set("defaultShortcuts"sv, move(default_shortcuts));
+        object.set("rebindable"sv, command.rebindable);
+        commands.must_append(move(object));
+    }
+
+    JsonObject data;
+    data.set("commands"sv, move(commands));
+#if defined(AK_OS_MACOS)
+    data.set("macOS"sv, true);
+#else
+    data.set("macOS"sv, false);
+#endif
+    async_send_message("loadKeybindingCommands"sv, move(data));
+}
+
+// The command is reset to its default shortcuts without a shortcut string, and an empty string leaves it without one.
+void SettingsUI::set_keybinding(JsonValue const& data)
+{
+    if (!data.is_object())
+        return;
+
+    auto command = data.as_object().get_string("command"sv);
+    if (!command.has_value())
+        return;
+
+    Application::settings().set_keybinding(*command, data.as_object().get_string("shortcut"sv).copy());
 }
 
 void SettingsUI::set_tab_settings(JsonValue const& tab_settings)

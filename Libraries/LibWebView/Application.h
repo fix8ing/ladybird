@@ -54,6 +54,7 @@
 #include <LibWebView/ExternalURLHandler.h>
 #include <LibWebView/FileDownloader.h>
 #include <LibWebView/Forward.h>
+#include <LibWebView/KeybindingCommand.h>
 #include <LibWebView/MediaSessionCoordinator.h>
 #include <LibWebView/Options.h>
 #include <LibWebView/PlatformFeatureDecisions.h>
@@ -143,6 +144,7 @@ public:
     virtual bool supports_vertical_tabs() const { return false; }
     virtual bool supports_private_browsing_windows() const { return false; }
     virtual bool supports_client_side_window_decorations() const { return false; }
+    virtual Vector<KeybindingCommand> keybinding_commands() const { return {}; }
     virtual bool supports_picture_in_picture() const;
 
     // Returns true if the platform sends momentum scroll events after a touchpad flick.

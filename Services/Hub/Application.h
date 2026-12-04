@@ -44,6 +44,7 @@ public:
     virtual Vector<String> platform_preferred_languages() const = 0;
     virtual Optional<Gfx::GpuDeviceIdentity> platform_presentation_gpu_device() const = 0;
     virtual Vector<u64> platform_presentation_drm_format_modifiers() const = 0;
+    virtual Vector<WebView::KeybindingCommand> keybinding_commands() const = 0;
 };
 
 // The browser itself: its state, and the helper processes that do its work.
@@ -124,6 +125,7 @@ private:
     virtual bool supports_clipboard_type(WebView::Application::ClipboardType type) const override;
     virtual bool supports_system_menu_bar() const override;
     virtual bool supports_vertical_tabs() const override;
+    virtual Vector<WebView::KeybindingCommand> keybinding_commands() const override;
     virtual bool supports_private_browsing_windows() const override;
     virtual bool supports_client_side_window_decorations() const override;
     virtual bool platform_reports_scroll_momentum() const override;

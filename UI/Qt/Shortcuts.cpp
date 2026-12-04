@@ -5,6 +5,7 @@
  */
 
 #include <AK/AnyOf.h>
+#include <LibWebView/KeybindingCommand.h>
 #include <LibWebView/Settings.h>
 #include <UI/Qt/Application.h>
 #include <UI/Qt/Shortcuts.h>
@@ -334,6 +335,36 @@ bool is_reserved_shortcut(QKeyEvent const& event)
             return true;
     }
     return false;
+}
+
+// Qt's standard shortcuts include keys that only some keyboards have, such as a New or Zoom In key. They still work, but
+// Settings leaves them out, as their names would read like words rather than keys.
+static bool is_special_keyboard_key(QKeySequence const& shortcut)
+{
+    return shortcut[0].key() >= Qt::Key_Back;
+}
+
+Vector<WebView::KeybindingCommand> keybinding_commands()
+{
+    Vector<WebView::KeybindingCommand> commands;
+    commands.ensure_capacity(array_size(COMMANDS));
+
+    for (auto const& command_definition : COMMANDS) {
+        Vector<String> shortcuts;
+        for (auto const& shortcut : default_shortcuts(command_definition.command)) {
+            if (!is_special_keyboard_key(shortcut))
+                shortcuts.append(ak_string_from_qstring(shortcut.toString(QKeySequence::PortableText)));
+        }
+
+        commands.unchecked_append(WebView::KeybindingCommand {
+            .id = MUST(String::from_utf8(command_definition.id)),
+            .name = MUST(String::from_utf8(command_definition.name)),
+            .category = MUST(String::from_utf8(command_definition.category)),
+            .default_shortcuts = move(shortcuts),
+            .rebindable = command_definition.rebindable == Rebindable::Yes,
+        });
+    }
+    return commands;
 }
 
 }

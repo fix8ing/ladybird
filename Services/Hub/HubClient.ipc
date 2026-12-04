@@ -29,6 +29,7 @@
 #include <LibWebView/DefaultBrowser.h>
 #include <LibWebView/FileDownloader.h>
 #include <LibWebView/HistoryVisitTransition.h>
+#include <LibWebView/KeybindingCommand.h>
 #include <LibWebView/MicrophoneAuthorizer.h>
 #include <LibWebView/SessionHistory.h>
 #include <LibWebView/TabPerformanceStats.h>
@@ -122,6 +123,15 @@ struct Hub::DownloadState {
     Vector<WebView::FileDownloader::SegmentProgress> segments;
 }
 
+[ExistingCpp]
+struct WebView::KeybindingCommand {
+    String id;
+    String name;
+    String category;
+    Vector<String> default_shortcuts;
+    bool rebindable;
+}
+
 // What only the UI can tell, which the Hub needs from the start.
 struct Hub::UIInfo {
     Optional<String> ui_font_family;
@@ -149,6 +159,7 @@ struct Hub::UIInfo {
     Vector<String> preferred_languages;
     Optional<Gfx::GpuDeviceIdentity> presentation_gpu_device;
     Vector<u64> presentation_drm_format_modifiers;
+    Vector<WebView::KeybindingCommand> keybinding_commands;
 }
 
 // What the UI needs from the Hub before it can show anything.

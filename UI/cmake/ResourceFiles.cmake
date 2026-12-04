@@ -52,6 +52,7 @@ set(ABOUT_SETTINGS_RESOURCES
     content.js
     dialog-deep-link.js
     feedback.js
+    keybindings.js
     languages.js
     network.js
     permissions.js

@@ -855,6 +855,7 @@ Hub::UIInfo Application::current_ui_info() const
     info.preferred_languages = platform_preferred_languages();
     info.presentation_gpu_device = platform_presentation_gpu_device();
     info.presentation_drm_format_modifiers = platform_presentation_drm_format_modifiers();
+    info.keybinding_commands = keybinding_commands();
     return info;
 }
 
@@ -2983,6 +2984,11 @@ void Application::insert_clipboard_item(Web::Clipboard::SystemClipboardItem item
 bool Application::supports_system_menu_bar() const
 {
     return show_menu_bar_option_available();
+}
+
+Vector<WebView::KeybindingCommand> Application::keybinding_commands() const
+{
+    return Ladybird::keybinding_commands();
 }
 
 void Application::set_active_window(BrowserWindow& window)

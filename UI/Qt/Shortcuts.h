@@ -6,8 +6,16 @@
 
 #pragma once
 
+#include <AK/Vector.h>
+
 class QAction;
 class QKeyEvent;
+
+namespace WebView {
+
+struct KeybindingCommand;
+
+}
 
 namespace Ladybird {
 
@@ -68,5 +76,7 @@ void update_command_shortcuts();
 // Some commands manage tabs, windows, or the browser's own controls, so their shortcuts reach the browser even while a
 // page has focus, rather than after the page chose not to handle the key.
 bool is_reserved_shortcut(QKeyEvent const&);
+
+Vector<WebView::KeybindingCommand> keybinding_commands();
 
 }
